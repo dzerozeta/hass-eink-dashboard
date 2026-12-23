@@ -3,5 +3,6 @@
   "zip_release": true,
   "filename": "eink_dashboard.zip",
   "homeassistant": "2026.12.0",
-  "render_readme": true
+  "render_readme": true,
+  "persistent_directory": "backgrounds"
 }

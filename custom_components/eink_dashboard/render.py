@@ -23,7 +23,12 @@ circular imports — ``svg_render.py`` imports them lazily at call
 time.
 """
 
+
+
 from __future__ import annotations
+
+from pathlib import Path
+from PIL import Image, ImageFont,ImageOps
 
 import functools
 import io
@@ -996,7 +1001,22 @@ def render_dashboard(
     canvas_fill: int | tuple[int, int, int] = (
         (255, 255, 255) if color_scheme else 255
     )
-    img = Image.new(canvas_mode, (w, h), canvas_fill)
+   
+    #add background image if exists
+    bg_path = Path(__file__).parent / "backgrounds" / "background.png"
+    if bg_path.is_file():
+        try:
+            with Image.open(bg_path) as bg:
+            # Equivalente a preserveAspectRatio="xMidYMid slice"
+                img = ImageOps.fit(
+                    bg, (w, h), method=Image.Resampling.LANCZOS
+                ).convert(canvas_mode)
+        except OSError as err:
+            _LOGGER.warning("Impossible to load background %s: %s", bg_path, err)
+            img = Image.new(canvas_mode, (w, h), canvas_fill)
+    else:
+        img = Image.new(canvas_mode, (w, h), canvas_fill)
+    #end 
 
     for widget in widget_list:
         widget_type = widget.get("type")
